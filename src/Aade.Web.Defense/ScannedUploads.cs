@@ -16,6 +16,9 @@ public static class ScannedUploads
         Func<HttpContext, ReadOnlyMemory<byte>, Task<IResult>> onClean)
     {
         ArgumentNullException.ThrowIfNull(onClean);
+        // A multicast Func returns only its last Task, leaving earlier writes unobserved.
+        if (onClean.GetInvocationList().Length != 1)
+            throw new ArgumentException("Supply one clean upload handler.", nameof(onClean));
         var state = routes.ServiceProvider.GetRequiredService<DefenseState>();
         Task<IResult> Handle(HttpContext context) => Process(context, state, onClean);
         return routes.MapPost(pattern, (Func<HttpContext, Task<IResult>>)Handle);

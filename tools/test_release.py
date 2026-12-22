@@ -4,7 +4,7 @@ import shutil
 from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
-from release import ROOT, stage, check_assembly
+from release import ROOT, PACKAGES, package_version, stage, check_assembly
 
 
 class ReleaseTests(unittest.TestCase):
@@ -12,7 +12,8 @@ class ReleaseTests(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.folder = Path(temp.name)
-        for archive in (ROOT / 'artifacts').glob('*.nupkg'):
+        for name in PACKAGES:
+            archive = ROOT / 'artifacts' / f'{name}.{package_version(name)}.nupkg'
             shutil.copyfile(archive, self.folder / archive.name)
         self.output = self.folder / 'release'
 
@@ -20,6 +21,19 @@ class ReleaseTests(unittest.TestCase):
         with ZipFile(next(self.folder.glob('Aade.Web.Defense.*.nupkg')), 'a') as archive:
             archive.writestr('private.log', b'fixture')
         with self.assertRaisesRegex(ValueError, 'unexpected'):
+            stage(self.folder)
+        self.assertFalse(self.output.exists())
+
+    def test_mislabeled_library_blocks_staging(self):
+        name = 'Aade.Web.Defense'
+        archive = next(self.folder.glob(name + '.*.nupkg'))
+        with ZipFile(archive) as package:
+            entries = {key: package.read(key) for key in package.namelist()}
+        entries[f'lib/net10.0/{name}.dll'] = entries[f'lib/net8.0/{name}.dll']
+        with ZipFile(archive, 'w') as package:
+            for key, data in entries.items():
+                package.writestr(key, data)
+        with self.assertRaisesRegex(ValueError, 'assembly'):
             stage(self.folder)
         self.assertFalse(self.output.exists())
 

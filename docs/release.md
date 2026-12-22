@@ -21,7 +21,7 @@ python tools/test_release.py
 python tools/release.py
 ```
 
-The consumer verifies archive hashes in a fresh cache, runs the package tests and publishes a local Kestrel smoke app. The final command checks package contents and writes three packages plus SHA256SUMS to artifacts/release. Use a fresh checkout for another build. A stale release folder causes a failure. Discard the entire candidate if any check fails.
+The consumer verifies archive hashes in a fresh cache, runs the package tests and publishes a local Kestrel smoke app. Keep each project's `bin/Release` outputs in place. The final command compares all six packaged DLLs with their corresponding local builds, checks package contents and writes three packages plus SHA256SUMS to artifacts/release. Use a fresh checkout for another build. A stale release folder causes a failure. Discard the entire candidate if any check fails.
 
 ## P2 · Review before sharing
 

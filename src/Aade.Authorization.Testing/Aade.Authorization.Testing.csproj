@@ -3,7 +3,7 @@
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.1.0-preview.12</Version>
+    <Version>0.1.0-preview.13</Version>
     <PackageTags>aspnetcore;authorization;integration-testing;testserver;regression-testing</PackageTags>
     <Description>Compare allowed and denied ASP.NET Core requests and verify explicit authorization failures in integration tests.</Description>
     <Authors>AADE contributors</Authors>

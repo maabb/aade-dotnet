@@ -40,7 +40,11 @@ def inspect(data, name, version):
         require(package.testzip() is None, f'{name} corrupt archive')
         for item in expected:
             if item.endswith('.dll'):
-                check_assembly(package.read(item))
+                assembly = package.read(item)
+                check_assembly(assembly)
+                _, framework, filename = item.split('/')
+                built = ROOT / 'src' / name / 'bin' / 'Release' / framework / filename
+                require(assembly == built.read_bytes(), f'{name} {framework} assembly differs from Release build')
             if item in ('README.md', 'LICENSE') or item.startswith('build/'):
                 source = ROOT / item if item == 'LICENSE' else ROOT / 'src' / name / item
                 require(package.read(item) == source.read_bytes(), f'{name} stale {item}')
@@ -55,13 +59,18 @@ def inspect(data, name, version):
                 f'{name} dependency change needs review')
 
 
+def package_version(name):
+    project = ET.parse(ROOT / 'src' / name / (name + '.csproj'))
+    version = project.findtext('PropertyGroup/Version')
+    require(re.fullmatch(r'\d+\.\d+\.\d+-preview\.\d+', version), 'Expected preview version')
+    return version
+
+
 def stage(folder):
     target = folder / 'release'
     files = {}
     for name in PACKAGES:
-        project = ET.parse(ROOT / 'src' / name / (name + '.csproj'))
-        version = project.findtext('PropertyGroup/Version')
-        require(re.fullmatch(r'\d+\.\d+\.\d+-preview\.\d+', version), 'Expected preview version')
+        version = package_version(name)
         filename = f'{name}.{version}.nupkg'
         data = (folder / filename).read_bytes()
         inspect(data, name, version)

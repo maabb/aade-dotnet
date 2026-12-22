@@ -10,7 +10,7 @@ For deployment, use a supported, patched .NET 10 runtime. The .NET 8 target is f
 
 ```powershell
 dotnet pack src/Aade.Web.Defense -c Release -o artifacts
-dotnet add path/to/Web.csproj package Aade.Web.Defense --version 0.1.0-preview.1 --source "$PWD/artifacts"
+dotnet add path/to/Web.csproj package Aade.Web.Defense --version 0.1.0-preview.2 --source "$PWD/artifacts"
 ```
 
 Run `./tools/VerifyPackage.ps1` to verify the three local archives. On a Linux test host with ClamAV 1.5 and PowerShell installed, run `python3 tools/WithTestClam.py pwsh -File tools/VerifyPackage.ps1` to include a private scanner with a harmless test-only signature. This fixture performs no malware download. Keep it separate from production scanners.
@@ -23,7 +23,7 @@ From the repository root, pack the guard. Replace the project path with your web
 
 ```powershell
 dotnet pack src/Aade.Authorization.Guard -c Release -o artifacts
-dotnet add path/to/Web.csproj package Aade.Authorization.Guard --version 0.1.0-preview.2 --source "$PWD/artifacts"
+dotnet add path/to/Web.csproj package Aade.Authorization.Guard --version 0.1.0-preview.3 --source "$PWD/artifacts"
 ```
 
 ```csharp
@@ -102,7 +102,7 @@ The [sample policy](samples/Invoices/InvoicePolicy.cs) has no AADE dependency. T
 Build the local preview with `dotnet pack src/Aade.Authorization.Testing -c Release -o artifacts`. Add the absolute path to `artifacts` as a NuGet source alongside your normal sources. Put this reference in an `ItemGroup` in your .NET 8 or .NET 10 test project and keep the recorder out of production.
 
 ```xml
-<PackageReference Include="Aade.Authorization.Testing" Version="0.1.0-preview.12" />
+<PackageReference Include="Aade.Authorization.Testing" Version="0.1.0-preview.13" />
 ```
 
 After registering authorization and any custom result handler in your test host, label the handlers that already supply an explicit `AuthorizationFailureReason`. The type mapping belongs in test setup.
@@ -225,7 +225,7 @@ Write the report before asserting so that a failed comparison still leaves evide
 
 `report.WriteTo()` writes under `AppContext.BaseDirectory/TestResults/aade/`. Open `index.html` offline for expandable scenario details, use `report.json` for machine-readable results and read `summary.txt` for counts, changes and failures.
 
-Treat a missing summary or a write exception as an incomplete refresh. If removing the previous summary or replacing JSON or HTML fails, AADE attempts to move the old HTML to `previous-<id>.html` to prevent an old pass from appearing current. A locked file can prevent that move. Resolve the file error and rerun the suite before relying on any files in the directory.
+Treat a missing summary or a write exception as an incomplete refresh. If removing the previous summary or replacing JSON or HTML fails, AADE tries to move any unreplaced reports to `previous-<id>.html` and `previous-<id>.json`. A locked file can prevent that move. Resolve the file error and rerun the suite before relying on any files in the directory.
 
 The package imports an MSBuild target that prints a fresh default summary and HTML path after a successful VSTest run. Use `--tl:off -v:minimal` for plain console output or `-p:AadeShowSummary=false` to disable the target. A failed test can stop MSBuild before the target runs. `EnsurePassed()` includes the summary in the exception.
 

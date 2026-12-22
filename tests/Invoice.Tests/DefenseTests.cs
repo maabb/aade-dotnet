@@ -178,6 +178,36 @@ public sealed class DefenseTests
     }
 
     [Fact]
+    public async Task Duplicate_sign_in_filters_must_not_charge_one_attempt_twice()
+    {
+        await using var app = Create(new() { SignInsPerAccount = 1 });
+        app.MapPost("/login", (Login input) => Results.NoContent())
+            .LimitSignIns<Login>(login => login.User)
+            .LimitSignIns<Login>(login => login.User);
+        var error = Assert.Throws<InvalidOperationException>(() => app.ReviewAadeRoutes());
+        Assert.Contains("LimitSignIns", error.Message);
+    }
+
+    [Fact]
+    public async Task Multiple_account_selectors_are_rejected_before_binding()
+    {
+        await using var app = Create(new());
+        Func<Login, string?> select = login => login.User;
+        var route = app.MapPost("/login", (Login input) => Results.NoContent());
+        Assert.Throws<ArgumentException>(() => route.LimitSignIns(select + select));
+    }
+
+    [Fact]
+    public async Task Multiple_upload_callbacks_are_rejected_before_mapping()
+    {
+        await using var app = Create(new());
+        Func<HttpContext, ReadOnlyMemory<byte>, Task<IResult>> save =
+            (_, _) => Task.FromResult(Results.NoContent());
+        Assert.Throws<ArgumentException>(() => app.MapScannedUpload("/file", save + save));
+        Assert.Equal(0, app.ReviewAadeRoutes().EndpointCount);
+    }
+
+    [Fact]
     public async Task Invalid_login_binding_fails_on_endpoint_build()
     {
         await using var app = Create(new());
@@ -249,8 +279,10 @@ public sealed class DefenseTests
         listener.Start();
         await using var app = Create(new() { ClamAvPort = ((IPEndPoint)listener.LocalEndpoint).Port });
         byte[]? saved = null;
+        int saves = 0;
         app.MapScannedUpload("/file", (_, bytes) =>
         {
+            saves++;
             saved = bytes.ToArray();
             return Task.FromResult(Results.StatusCode(201));
         });
@@ -283,6 +315,7 @@ public sealed class DefenseTests
         scanner.Client.Shutdown(SocketShutdown.Send);
         using var response = await upload;
         Assert.Equal(expected, (int)response.StatusCode);
+        Assert.Equal(expected == 201 ? 1 : 0, saves);
         if (expected == 201) Assert.Equal(bytes, saved);
         else Assert.Null(saved);
         Assert.DoesNotContain("Fixture", await response.Content.ReadAsStringAsync());

@@ -4,7 +4,7 @@ Stop an ASP.NET Core WebApplication from starting with undeclared endpoints or u
 
 ## Try it
 
-Reference Aade.Authorization.Guard 0.1.0-preview.2 from your local feed. Keep your existing sign-in and policies. This minimal example uses cookies to demonstrate a challenge.
+Reference Aade.Authorization.Guard 0.1.0-preview.3 from your local feed. Keep your existing sign-in and policies. This minimal example uses cookies to demonstrate a challenge.
 
 ```csharp
 using Aade.Authorization.Guard;

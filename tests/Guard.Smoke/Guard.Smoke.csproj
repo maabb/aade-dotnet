@@ -7,7 +7,7 @@
     <UseAppHost>false</UseAppHost>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Aade.Authorization.Guard" Version="[0.1.0-preview.2]" />
+    <PackageReference Include="Aade.Authorization.Guard" Version="[0.1.0-preview.3]" />
     <Compile Include="../../samples/Invoices/InvoicePolicy.cs" Link="InvoicePolicy.cs" />
   </ItemGroup>
 </Project>

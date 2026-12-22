@@ -10,9 +10,9 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Deliberately exercise the published surface in a separate restore, with no project reference. -->
-    <PackageReference Include="Aade.Authorization.Testing" Version="[0.1.0-preview.12]" />
-    <PackageReference Include="Aade.Authorization.Guard" Version="[0.1.0-preview.2]" />
-    <PackageReference Include="Aade.Web.Defense" Version="[0.1.0-preview.1]" />
+    <PackageReference Include="Aade.Authorization.Testing" Version="[0.1.0-preview.13]" />
+    <PackageReference Include="Aade.Authorization.Guard" Version="[0.1.0-preview.3]" />
+    <PackageReference Include="Aade.Web.Defense" Version="[0.1.0-preview.2]" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="8.0.34" Condition="'$(TargetFramework)' == 'net8.0'" />
   </ItemGroup>
 

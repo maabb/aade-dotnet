@@ -38,6 +38,8 @@ public sealed record DefenseOptions
 
 public static class DefenseExtensions
 {
+    private sealed class SignInLimit;
+
     public static IServiceCollection AddAadeDefense(this IServiceCollection services, DefenseOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -70,6 +72,14 @@ public static class DefenseExtensions
     public static RouteHandlerBuilder LimitSignIns<T>(this RouteHandlerBuilder route, Func<T, string?> account)
     {
         ArgumentNullException.ThrowIfNull(account);
+        if (account.GetInvocationList().Length != 1)
+            throw new ArgumentException("Supply one account selector.", nameof(account));
+        route.Add(endpoint =>
+        {
+            if (endpoint.Metadata.Any(item => item is SignInLimit))
+                throw new InvalidOperationException("Apply LimitSignIns only once per endpoint.");
+            endpoint.Metadata.Add(new SignInLimit());
+        });
         return route.AddEndpointFilterFactory((factory, next) =>
         {
             var state = factory.ApplicationServices.GetRequiredService<DefenseState>();

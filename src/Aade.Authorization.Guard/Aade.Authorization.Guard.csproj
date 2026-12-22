@@ -3,7 +3,7 @@
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.1.0-preview.2</Version>
+    <Version>0.1.0-preview.3</Version>
     <PackageTags>aspnetcore;authorization;security;minimal-api;endpoint-routing</PackageTags>
     <Description>Check explicit ASP.NET Core endpoint authorization and reviewed public routes at startup.</Description>
     <Authors>AADE contributors</Authors>

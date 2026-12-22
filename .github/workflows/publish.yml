@@ -44,9 +44,9 @@ jobs:
             echo "::error::Enter a NuGet.org profile name"
             exit 1
           fi
-          expected=(Aade.Authorization.Guard.0.1.0-preview.2.nupkg
-                    Aade.Authorization.Testing.0.1.0-preview.12.nupkg
-                    Aade.Web.Defense.0.1.0-preview.1.nupkg)
+          expected=(Aade.Authorization.Guard.0.1.0-preview.3.nupkg
+                    Aade.Authorization.Testing.0.1.0-preview.13.nupkg
+                    Aade.Web.Defense.0.1.0-preview.2.nupkg)
           diff -u <(printf '%s\n' "${expected[@]}") <(awk '{print $2}' SHA256SUMS)
           sha256sum --strict --check SHA256SUMS
           printf '%s\n' "${expected[@]}" > ../verified-files.txt

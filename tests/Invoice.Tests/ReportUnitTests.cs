@@ -181,22 +181,28 @@ public sealed class ReportUnitTests
     }
 
     [Fact]
-    public void A_blocked_summary_refresh_must_retire_the_previous_html()
+    public void A_blocked_summary_refresh_must_retire_the_previous_html_and_json()
     {
         var directory = Directory.CreateTempSubdirectory("aade-summary-");
         try
         {
             var index = Path.Combine(directory.FullName, "index.html");
             File.WriteAllText(index, "<h1>Passed</h1>");
+            var json = Path.Combine(directory.FullName, "report.json");
+            const string previous = """{"passed":true}""";
+            File.WriteAllText(json, previous);
             Directory.CreateDirectory(Path.Combine(directory.FullName, "summary.txt"));
             var report = new AuthorizationSuite().Complete();
             var error = Record.Exception(() => report.WriteTo(directory.FullName));
             Assert.True(error is IOException or UnauthorizedAccessException);
             Assert.False(File.Exists(index));
+            Assert.False(File.Exists(json));
+            Assert.Equal(previous, File.ReadAllText(Assert.Single(directory.GetFiles("previous-*.json")).FullName));
             Assert.Equal("<h1>Passed</h1>", File.ReadAllText(Assert.Single(directory.GetFiles("previous-*.html")).FullName));
             Directory.Delete(Path.Combine(directory.FullName, "summary.txt"));
             report.WriteTo(directory.FullName);
             Assert.Equal(report.ToHtml(), File.ReadAllText(index));
+            Assert.Equal(report.ToJson(), File.ReadAllText(json));
         }
         finally { directory.Delete(recursive: true); }
     }

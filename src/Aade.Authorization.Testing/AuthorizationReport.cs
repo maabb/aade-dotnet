@@ -93,12 +93,14 @@ public sealed class AuthorizationReport
             }
             finally { File.Delete(temp); }
         }
-        // summary.txt marks a completed set. Keep the previous HTML available under
-        // a separate name if the refresh fails before we can replace it.
+        // summary.txt marks a completed set. Retire stale results for both
+        // browser and machine readers without masking the original write error.
+        bool jsonReplaced = false;
         try
         {
             File.Delete(Path.Combine(output, "summary.txt"));
             Write("report.json", stream => JsonSerializer.Serialize(stream, this, AuthorizationBaseline.Json));
+            jsonReplaced = true;
             Write("index.html", stream =>
             {
                 using var writer = new StreamWriter(stream);
@@ -107,14 +109,19 @@ public sealed class AuthorizationReport
         }
         catch
         {
-            var index = Path.Combine(output, "index.html");
-            if (File.Exists(index))
+            var previous = Path.Combine(output, $"previous-{Guid.NewGuid():N}");
+            Retire("index.html");
+            if (!jsonReplaced) Retire("report.json");
+            throw;
+
+            void Retire(string name)
             {
-                try { File.Move(index, Path.Combine(output, $"previous-{Guid.NewGuid():N}.html")); }
-                catch (IOException) { } // Preserve the original failure if the old report is locked.
+                var path = Path.Combine(output, name);
+                if (!File.Exists(path)) return;
+                try { File.Move(path, previous + Path.GetExtension(name)); }
+                catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
             }
-            throw;
         }
         Write("summary.txt", stream =>
         {

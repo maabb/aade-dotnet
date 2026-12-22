@@ -60,12 +60,13 @@ try
         throw new InvalidOperationException("Public health check failed.");
 
     var options = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(scheme);
-    string Cookie(string name, bool active)
+    string Cookie(string name, bool active, bool expired = false)
     {
         var identity = new ClaimsIdentity([
             new Claim(ClaimTypes.Name, name),
             new Claim("active", active ? "yes" : "no")], scheme);
         var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), scheme);
+        if (expired) ticket.Properties.ExpiresUtc = DateTimeOffset.UtcNow.AddMinutes(-1);
         return $"{options.Cookie.Name}={options.TicketDataFormat.Protect(ticket)}";
     }
 
@@ -83,6 +84,7 @@ try
     var owner = Cookie("Alice", true);
     await Verify("Anonymous", null, 401, "");
     await Verify("Owner", owner, 204, "123\n");
+    await Verify("Expired owner", Cookie("Alice", true, expired: true), 401, "123\n");
     await Verify("Non-owner", Cookie("Bob", true), 403, "123\n");
     await Verify("Disabled owner", Cookie("Alice", false), 403, "123\n");
     await Verify("Different invoice", owner, 403, "123\n", 456);

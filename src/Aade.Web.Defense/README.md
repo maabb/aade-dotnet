@@ -38,6 +38,8 @@ app.MapScannedUpload("/documents", async (context, bytes) =>
 
 Register the services and middleware once. For use with AADE Guard also declare the public sign-in method and the protected upload policy in the app's reviewed inventory. Never map a second unscanned path to the same storage operation.
 
+Apply `LimitSignIns` once per endpoint. Duplicate filters fail when the endpoint is built. Supply one account selector and one clean upload callback. Both APIs reject multicast delegates. If a clean upload requires multiple operations, await them inside one handler and define how to recover from partial failures.
+
 ## Traffic and sign-in limits
 
 | Budget | Defaults |
