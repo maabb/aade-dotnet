@@ -1,0 +1,23 @@
+<Project>
+  <!-- Only show the default suite report if it was written during this invocation. -->
+  <Target Name="AadeBeginReport" BeforeTargets="VSTest"
+          Condition="'$(IsTestProject)' == 'true' and '$(AadeShowSummary)' != 'false'">
+    <PropertyGroup>
+      <_AadeReport>$(TargetDir)TestResults/aade</_AadeReport>
+      <!-- Compare before and after. An unchanged file can be newer than the clock after a cache restore. -->
+      <_AadePreviousWrite Condition="Exists('$(_AadeReport)/summary.txt')">$([System.IO.File]::GetLastWriteTime('$(_AadeReport)/summary.txt').Ticks)</_AadePreviousWrite>
+    </PropertyGroup>
+  </Target>
+  <Target Name="AadeShowReport" AfterTargets="VSTest"
+          Condition="'$(_AadeReport)' != '' and Exists('$(_AadeReport)/summary.txt') and Exists('$(_AadeReport)/index.html')">
+    <PropertyGroup>
+      <_AadeCurrentWrite>$([System.IO.File]::GetLastWriteTime('$(_AadeReport)/summary.txt').Ticks)</_AadeCurrentWrite>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(_AadeReport)/summary.txt" Condition="'$(_AadeCurrentWrite)' != '$(_AadePreviousWrite)'">
+      <Output TaskParameter="Lines" ItemName="_AadeSummaryLines" />
+    </ReadLinesFromFile>
+    <!-- Metadata batching groups case-distinct scenario IDs together. Keep every line. -->
+    <Message Importance="high" Text="@(_AadeSummaryLines, '%0A')" Condition="'@(_AadeSummaryLines)' != ''" />
+    <Message Importance="high" Text="AADE report $(_AadeReport)/index.html" Condition="'@(_AadeSummaryLines)' != ''" />
+  </Target>
+</Project>

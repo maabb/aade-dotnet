@@ -1,0 +1,6 @@
+<Project>
+  <!-- Keep machine-specific checkout paths out of the DLL's CodeView record. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PathMap>$(MSBuildThisFileDirectory)=/_/src/</PathMap>
+  </PropertyGroup>
+</Project>

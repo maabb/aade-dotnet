@@ -1,0 +1,68 @@
+name: .NET tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  NuGetAudit: 'true'
+  NuGetAuditMode: all
+  NuGetAuditLevel: low
+jobs:
+  test:
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - run: dotnet build Aade.Authorization.slnx -c Release -warnaserror
+      - run: dotnet format Aade.Authorization.slnx --verify-no-changes --no-restore
+      - name: Check that rebuilding replaces stale baseline copies
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem tests/Invoice.Tests/bin/Release/*/*-baseline.json
+          if ($files.Count -ne 4) { throw "Expected two baselines per runtime" }
+          foreach ($file in $files) {
+            Set-Content -LiteralPath $file.FullName -Value '{}'
+            $file.LastWriteTimeUtc = [DateTime]::UtcNow.AddDays(1)
+          }
+          dotnet build Aade.Authorization.slnx -c Release --no-restore -warnaserror
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($file in $files) {
+            $source = Get-FileHash (Join-Path tests/Invoice.Tests $file.Name)
+            if ((Get-FileHash $file.FullName).Hash -ne $source.Hash) { throw "Stale baseline $file" }
+          }
+      - name: Run solution and verify VSTest summary
+        shell: pwsh
+        run: |
+          dotnet test Aade.Authorization.slnx -c Release --no-build --tl:off -v:minimal --logger "console;verbosity=detailed" | Tee-Object -Variable full
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($tfm in 'net8.0','net10.0') {
+            if (-not ($full -match "AADE report .*[/\\]$tfm[/\\].*index\.html")) { throw "Missing suite report for $tfm" }
+          }
+          dotnet test tests/Invoice.Tests -c Release --no-build --tl:off -v:minimal --filter Category=Unit | Tee-Object -Variable filtered
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($filtered -match 'AADE (\||report )') { throw 'Filtered run printed a stale summary' }
+      - name: Test the packed NuGet in an isolated cache
+        shell: pwsh
+        run: ./tools/VerifyPackage.ps1
+      - name: Exercise release failure paths
+        run: python tools/test_release.py
+      - name: Check package contents and generate SHA-256 manifest
+        run: python tools/release.py
+      - name: Save candidate packages for manual review
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aade-preview-${{ github.sha }}
+          path: artifacts/release/
+          if-no-files-found: error
+          retention-days: 7

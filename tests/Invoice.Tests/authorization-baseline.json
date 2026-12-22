@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    { "testId": "AdminOnly", "method": "PUT", "routeTemplate": "/admin/{id}", "allowedStatus": 204 },
+    { "testId": "OnlyOwnerEdits", "method": "PUT", "routeTemplate": "/invoices/{id}", "allowedStatus": 204, "deniedBy": "invoice.owner", "requireSamePath": true }
+  ]
+}

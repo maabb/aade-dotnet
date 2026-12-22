@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0-preview.12</Version>
+    <PackageTags>aspnetcore;authorization;integration-testing;testserver;regression-testing</PackageTags>
+    <Description>Compare allowed and denied ASP.NET Core requests and verify explicit authorization failures in integration tests.</Description>
+    <Authors>AADE contributors</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Remove="build/Aade.Authorization.Testing.targets" />
+    <None Include="build/Aade.Authorization.Testing.targets" Pack="true" PackagePath="build/Aade.Authorization.Testing.targets" />
+  </ItemGroup>
+</Project>

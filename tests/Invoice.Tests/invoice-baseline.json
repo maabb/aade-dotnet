@@ -1,0 +1,7 @@
+{
+  "TestId": "NonOwnerCannotEditInvoice",
+  "Method": "PUT",
+  "RouteTemplate": "/invoices/{id}",
+  "Variant": "non-owner",
+  "ControlId": "invoice.owner"
+}

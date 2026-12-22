@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseAppHost>false</UseAppHost>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RunWorkingDirectory>$(MSBuildProjectDirectory)/../..</RunWorkingDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Deliberately exercise the published surface in a separate restore, with no project reference. -->
+    <PackageReference Include="Aade.Authorization.Testing" Version="[0.1.0-preview.12]" />
+    <PackageReference Include="Aade.Authorization.Guard" Version="[0.1.0-preview.2]" />
+    <PackageReference Include="Aade.Web.Defense" Version="[0.1.0-preview.1]" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="8.0.34" Condition="'$(TargetFramework)' == 'net8.0'" />
+  </ItemGroup>
+
+  <!-- Exercise the imported targets around the console app, without a VSTest socket.
+       Separate invocations check that an unchanged report is suppressed. -->
+  <Target Name="VerifyPackage">
+    <ItemGroup>
+      <_Runtime Include="$(TargetFrameworks)" />
+    </ItemGroup>
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="VerifyRuntime" Properties="TargetFramework=%(_Runtime.Identity)" />
+  </Target>
+  <Target Name="VerifyRuntime" DependsOnTargets="Build">
+    <PropertyGroup>
+      <_Consumer>dotnet msbuild &quot;$(MSBuildProjectFullPath)&quot; -p:Configuration=$(Configuration) -p:TargetFramework=$(TargetFramework) -p:IsTestProject=true -tl:off -v:minimal -nr:false -m:1</_Consumer>
+    </PropertyGroup>
+    <Exec Command="$(_Consumer) -t:AadeBeginReport,Run,AadeShowReport" ConsoleToMSBuild="true">
+      <Output TaskParameter="ConsoleOutput" ItemName="FreshOutput" />
+    </Exec>
+    <PropertyGroup>
+      <_FreshLog>@(FreshOutput)</_FreshLog>
+    </PropertyGroup>
+    <Error Condition="!$(_FreshLog.Contains('AADE | PASS | 4 scenarios | 1 verified | 3 behavior only | 0 failed'))"
+           Text="The imported targets did not display the fresh AADE summary." />
+    <Error Condition="!$(_FreshLog.Contains('Added | SignIn')) or !$(_FreshLog.Contains('Added | signin'))"
+           Text="The imported targets lost case-distinct scenario IDs." />
+    <Error Condition="!$(_FreshLog.Contains('AADE report '))"
+           Text="The imported targets did not display the HTML report path." />
+    <!-- A cache restored from a machine with a clock ahead must not appear fresh. -->
+    <Touch Files="$(TargetDir)TestResults/aade/summary.txt" Time="$([System.DateTime]::Now.AddDays(1).ToString('o'))" />
+    <Exec Command="$(_Consumer) -t:AadeBeginReport,AadeShowReport" ConsoleToMSBuild="true">
+      <Output TaskParameter="ConsoleOutput" ItemName="StaleOutput" />
+    </Exec>
+    <Touch Files="$(TargetDir)TestResults/aade/summary.txt" />
+    <PropertyGroup>
+      <_StaleLog>@(StaleOutput)</_StaleLog>
+    </PropertyGroup>
+    <Error Condition="$(_StaleLog.Contains('AADE '))"
+           Text="The imported targets displayed a stale report." />
+    <Message Importance="high" Text="PASS Imported summary displayed only for a fresh report" />
+  </Target>
+</Project>

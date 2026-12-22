@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="samples/Invoices/Invoices.csproj" />
+  <Project Path="src/Aade.Authorization.Guard/Aade.Authorization.Guard.csproj" />
+  <Project Path="src/Aade.Web.Defense/Aade.Web.Defense.csproj" />
+  <Project Path="src/Aade.Authorization.Testing/Aade.Authorization.Testing.csproj" />
+  <Project Path="tests/Invoice.Tests/Invoice.Tests.csproj" />
+</Solution>
