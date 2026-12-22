@@ -25,7 +25,11 @@ The consumer verifies archive hashes in a fresh cache, runs the package tests an
 
 ## P2 · Review before sharing
 
-Run the .NET tests workflow on main using the manual trigger. Wait for both Windows and Ubuntu to pass, even if the Linux artifact is already available. The workflow has read-only repository access and no publishing step. Compare downloaded package hashes with the workflow log. Confirm ownership and ID availability on NuGet.org, license, repository URL and version. Use [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) with a protected release environment if you later automate publication. Verify installation from the intended feed in an empty consumer.
+Run the **NuGet preview** workflow on main with publication unchecked to rehearse. It calls the read-only test workflow on Windows and Ubuntu, then verifies the three Linux package checksums. The run uses no publishing key in rehearsal mode. Review the commit, package IDs, metadata and version numbers. Keep the release file list in sync with version changes.
+
+Maintainers can configure [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) for the release repository, workflow file `publish.yml` and environment `nuget`. Limit that environment to main. To publish, run **NuGet preview** on the reviewed main revision with publication checked and enter only the NuGet profile name. The workflow exchanges its GitHub identity for a short-lived key. Never enter a password or API key in workflow inputs.
+
+Package pushes are sequential. On a partial failure, inspect the NuGet gallery and verify ownership and versions before continuing with the remaining files. Avoid blindly repeating a push. Confirm all three versions are indexed and install from NuGet.org in a fresh consumer.
 
 ## P3 · Roll out to a consuming app
 

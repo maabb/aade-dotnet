@@ -1,4 +1,9 @@
 <Project>
+  <PropertyGroup>
+    <PackageProjectUrl>https://github.com/maabb/aade-dotnet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/maabb/aade-dotnet</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
   <!-- Keep machine-specific checkout paths out of the DLL's CodeView record. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <PathMap>$(MSBuildThisFileDirectory)=/_/src/</PathMap>
